@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f7fb"><title>Pokhara University SGPA & CGPA Calculator · NCIT</title>
+  <link rel="stylesheet" href="/style.css"><script src="/gpa-calculator.js" defer></script>
+</head>
+<body>
+<%- include('partials_nav') %>
+<main class="main gpa-main">
+  <div class="page-head"><div><div class="eyebrow">ACADEMIC TOOLS · POKHARA UNIVERSITY</div><h1>SGPA & CGPA Calculator</h1><p class="muted">Calculate semester-wise GPA using course credit hours and letter grades.</p></div><span class="chart-tag">4.00 GRADE SCALE</span></div>
+  <section class="panel gpa-intro"><div><h2>How to use the calculator</h2><p class="muted">Choose the academic level, add semesters, then enter each course's credit hours and grade. Results update automatically.</p></div><label class="gpa-level"><span>PU grading level</span><select id="gradingLevel"><option value="undergraduate">Undergraduate</option><option value="graduate">Graduate</option></select></label></section>
+  <section class="gpa-summary" aria-live="polite">
+    <article class="gpa-result-card"><span>Overall CGPA</span><strong id="overallCgpa">—</strong><small id="overallCredits">0 total credit hours</small></article>
+    <article class="gpa-result-card"><span>Total honour points</span><strong id="overallPoints">0.00</strong><small>Sum of credit hours × grade points</small></article>
+    <article class="gpa-result-card"><span>Semesters entered</span><strong id="semesterCount">0</strong><small>With at least one valid course</small></article>
+  </section>
+  <div class="gpa-actions"><div><h2>Semester details</h2><p class="tiny">Enter subjects separately for each semester.</p></div><div class="gpa-action-buttons"><button type="button" class="btn secondary" id="addSemester">＋ Add semester</button><button type="button" class="btn subtle" id="resetCalculator">Clear calculator</button></div></div>
+  <div id="semesterList" class="semester-list"></div>
+  <section class="panel gpa-formula"><h2>Calculation method</h2><div class="formula-grid"><div><b>Honour points</b><p>Credit hours × Grade point</p></div><div><b>Semester GPA (SGPA)</b><p>Total semester honour points ÷ Total semester credits</p></div><div><b>Cumulative GPA (CGPA)</b><p>Total honour points across semesters ÷ Total credits across semesters</p></div></div><p class="data-note">This is an unofficial calculator for guidance. The grade shown on the official Pokhara University transcript is authoritative. Incomplete (I) courses are not included until a final grade is awarded.</p></section>
+  <section class="panel grade-reference"><h2>Pokhara University grade-point reference</h2><div id="gradeReference" class="grade-scale"></div><p class="tiny">The undergraduate and graduate grade-point lists follow the grading information published by Pokhara University.</p></section>
+</main>
+<template id="semesterTemplate">
+  <section class="panel semester-card">
+    <div class="semester-head"><div class="semester-name-wrap"><label>Semester name</label><input class="semester-name" type="text" value="Semester 1" aria-label="Semester name"></div><div class="semester-result"><span>SGPA</span><strong class="semester-sgpa">—</strong><small class="semester-credit-total">0 credits</small></div><button type="button" class="remove-semester" title="Remove semester" aria-label="Remove semester">×</button></div>
+    <div class="table-wrap"><table class="course-table"><thead><tr><th>Course / subject</th><th>Credit hours</th><th>Grade</th><th>Grade point</th><th>Honour points</th><th></th></tr></thead><tbody class="course-rows"></tbody></table></div>
+    <div class="semester-foot"><button type="button" class="btn secondary add-course">＋ Add subject</button><span class="semester-total-points">Honour points: 0.00</span></div>
+  </section>
+</template>
+<template id="courseTemplate"><tr class="course-row"><td><input class="course-title" type="text" placeholder="e.g. Data Structures" aria-label="Course name"></td><td><input class="course-credit" type="number" min="0.5" max="30" step="0.5" value="3" aria-label="Credit hours"></td><td><select class="course-grade" aria-label="Grade"></select></td><td class="grade-point-cell">—</td><td class="honour-cell">—</td><td><button type="button" class="remove-course" aria-label="Remove subject" title="Remove subject">×</button></td></tr></template>
+</body></html>

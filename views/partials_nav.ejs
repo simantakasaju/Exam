@@ -1,0 +1,41 @@
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="/" aria-label="NCIT Executive Dashboard">
+    <img class="brand-logo" src="/assets/ncit-mark.jpg" alt="NCIT emblem">
+    <span><b>NCIT</b><small>Institutional Intelligence</small></span>
+  </a>
+  <div class="nav-caption">INSTITUTION</div>
+  <nav>
+    <a class="<%= active==='home'?'active':'' %>" href="/"><span class="nav-icon">▦</span> Executive Dashboard</a>
+    <a class="<%= active==='directory'?'active':'' %>" href="/directory"><span class="nav-icon">♙</span> Student
+      Directory</a>
+    <a class="<%= active==='analytics'?'active':'' %>" href="/analytics"><span class="nav-icon">▤</span> Advanced
+      Analytics</a>
+    <a class="<%= active==='gpa'?'active':'' %>" href="/gpa-calculator"><span class="nav-icon">∑</span> SGPA & CGPA
+      Calculator</a>
+    <div class="nav-caption nav-caption-gap">DATA MANAGEMENT</div>
+    <a class="<%= active==='import'?'active':'' %>" href="/import"><span class="nav-icon">⇧</span> CSV Import</a>
+    <a class="<%= active==='manage'?'active':'' %>" href="/manage"><span class="nav-icon">⚙</span> Manage Records</a>
+    <a class="<%= active==='quality'?'active':'' %>" href="/quality"><span class="nav-icon">◈</span> Data Quality</a>
+  </nav>
+  <div class="side-bottom">
+    <div class="signed-in"><span class="status-dot"></span><span>Signed in as <b>
+          <%= user %>
+        </b></span></div>
+    <form method="post" action="/logout"><input type="hidden" name="csrf" value="<%= csrf %>"><button
+        class="logout-btn">↪ &nbsp; Sign out</button></form>
+    <small class="side-foot">MongoDB Atlas · Secure workspace</small>
+  </div>
+</aside>
+<header class="mobile-head">
+  <button class="menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button>
+  <a href="/" class="mobile-brand"><img src="/assets/ncit-mark.svg" alt="NCIT"><b>NCIT Portal</b></a>
+  <button class="theme-toggle" data-theme-toggle aria-label="Toggle color theme">◐</button>
+</header>
+<div class="mobile-scrim" id="mobileScrim"></div>
+<div class="topbar">
+  <div class="topbar-label">NEPAL COLLEGE OF INFORMATION TECHNOLOGY <span>·</span> BALKUMARI, LALITPUR</div>
+  <div class="topbar-actions"><span class="live-pill"><i></i> Database connected</span><button class="theme-toggle"
+      data-theme-toggle title="Toggle dark / light theme" aria-label="Toggle color theme">◐ <span>Theme</span></button>
+  </div>
+</div>
+<script src="/app.js" defer></script>

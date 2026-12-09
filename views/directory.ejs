@@ -1,0 +1,112 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>Student Directory</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body><%- include('partials_nav') %>
+        <main class="main">
+            <div class="page-head">
+                <div>
+                    <div class="eyebrow">STUDENT RECORDS</div>
+                    <h1>Student Directory</h1>
+                    <p class="muted">Search and browse the imported student records.</p>
+                </div>
+            </div>
+            <section class="panel">
+                <form method="get" class="toolbar"><input name="q" value="<%= q %>"
+                        placeholder="Search name, CRN, ERN or registration number"><select name="department">
+                        <option value="">All departments</option>
+                        <% deps.forEach(x=>{%><option <%=filters.department===x.label?'selected':'' %>><%= x.label %>
+                            </option>
+                            <%}) %>
+                    </select><select name="faculty">
+                        <option value="">All faculties</option>
+                        <% facs.forEach(x=>{%><option <%=filters.faculty===x.label?'selected':'' %>><%= x.label %>
+                            </option>
+                            <%}) %>
+                    </select><select name="batch">
+                        <option value="">All batches</option>
+                        <% batches.forEach(x=>{%><option <%=filters.batch===x.label?'selected':'' %>><%= x.label %>
+                            </option>
+                            <%}) %>
+                    </select><button class="btn secondary">Search</button></form>
+                <div class="alphabet">
+                    <% 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' .split('').forEach(l=>{%><a
+                            class="letter <%= filters.letter===l?'active':'' %>" href="?letter=<%= l %>">
+                            <%= l %>
+                        </a>
+                        <%}) %><a class="letter" href="/directory">All</a>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student name</th>
+                                <th>CRN</th>
+                                <th>ERN</th>
+                                <th>Registration no.</th>
+                                <th>Department / source sheet</th>
+                                <th>Faculty</th>
+                                <th>Batch</th>
+                                <th>Curriculum</th>
+                                <th>Academic level</th>
+                                <th>Gender</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% data.forEach(s=>{%><tr>
+                                    <td><b>
+                                            <%= s.student_name||'—' %>
+                                        </b></td>
+                                    <td>
+                                        <%= s.crn||'—' %>
+                                    </td>
+                                    <td>
+                                        <%= s.ern||'—' %>
+                                    </td>
+                                    <td>
+                                        <%= s.registration_number||'—' %>
+                                    </td>
+                                    <td>
+                                        <%= s.department||'—' %>
+                                    </td>
+                                    <td>
+                                        <%= s.faculty||'—' %>
+                                    </td>
+                                    <td>
+                                        <%= s.batch||'—' %>
+                                    </td>
+                                    <td>
+                                        <%= s.curriculum||'—' %>
+                                    </td>
+                                    <td>
+                                        <%= s.academic_level||'—' %>
+                                    </td>
+                                    <td>
+                                        <%= s.gender||'—' %>
+                                    </td>
+                                </tr>
+                                <%}) %>
+                                    <% if(!data.length){%>
+                                        <tr>
+                                            <td colspan="10">No matching records.</td>
+                                        </tr>
+                                        <%}%>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pager"><a class="btn secondary"
+                        href="?page=<%= Math.max(1,page-1) %>&q=<%= encodeURIComponent(q) %>">Previous</a><span
+                        class="tiny muted">Page <%= page %> of <%= pages %> · <%= total.toLocaleString() %>
+                                    records</span><a class="btn secondary"
+                        href="?page=<%= Math.min(pages,page+1) %>&q=<%= encodeURIComponent(q) %>">Next</a></div>
+            </section>
+        </main>
+</body>
+
+</html>

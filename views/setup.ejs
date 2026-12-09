@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>NCIT MongoDB Setup</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body class="login-bg">
+    <main class="login-card"><img class="login-logo" src="/assets/ncit-mark.svg" alt="NCIT emblem">
+        <h1>NCIT Portal Setup</h1>
+        <p class="muted">Create the first administrator account.</p>
+        <% if(error){%>
+            <div class="notice">
+                <%= error %>
+            </div>
+            <%}%>
+                <% if(!done){%>
+                    <form method="post"><input type="hidden" name="csrf" value="<%= csrf %>"><label>Admin
+                            username</label><input name="username" value="admin" required><label>Password (minimum 12
+                            characters)</label><input type="password" name="password" minlength="12" required><button
+                            class="btn primary full">Create administrator</button></form>
+                    <%}else{%>
+                        <p>Setup is complete or already locked. <a href="/login">Go to login</a>.</p>
+                        <%}%>
+                            <p class="tiny">Only the first administrator can be created through setup.</p>
+    </main>
+    <script src="/app.js" defer></script>
+</body>
+
+</html>

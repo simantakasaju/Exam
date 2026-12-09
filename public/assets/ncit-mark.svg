@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="title">
+<title id="title">NCIT institutional emblem inspired by the official college crest</title>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1d5f9e"/><stop offset="1" stop-color="#0b2c55"/></linearGradient></defs>
+<g fill="none" stroke="url(#g)" stroke-width="5" stroke-linejoin="round">
+<path d="M60 8 105 34 105 86 60 112 15 86 15 34Z"/>
+<path d="M60 8 60 112M15 34 105 86M105 34 15 86" opacity=".55"/>
+</g>
+<circle cx="60" cy="58" r="25" fill="#e9f5ff" stroke="#1766a5" stroke-width="3"/>
+<path d="M36 58h48M60 33c-11 13-11 37 0 50M60 33c11 13 11 37 0 50M39 46c13 8 29 8 42 0M39 70c13-8 29-8 42 0" fill="none" stroke="#1766a5" stroke-width="2"/>
+<path d="M17 18 31 28 20 39M103 18 89 28 100 39" stroke="#e58c35" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M39 105h42l-7 9H46Z" fill="#1d5f9e"/><text x="60" y="112" font-family="Arial,sans-serif" font-size="8" text-anchor="middle" fill="#fff">2001</text>
+</svg>

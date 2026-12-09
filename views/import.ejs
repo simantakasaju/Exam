@@ -1,0 +1,88 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>Import Student Data</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body><%- include('partials_nav') %>
+        <main class="main">
+            <div class="page-head">
+                <div>
+                    <div class="eyebrow">DATA MANAGEMENT</div>
+                    <h1>Import student CSV</h1>
+                    <p class="muted">Duplicate CRN, ERN or registration numbers are skipped. Re-uploading the same file
+                        will not create duplicates.</p>
+                </div><a class="btn secondary" href="/student_template.csv">Download CSV template</a>
+            </div>
+            <% if(error){%>
+                <div class="error">
+                    <%= error %>
+                </div>
+                <%}%>
+                    <% if(summary){%>
+                        <div class="notice">Import complete: <%= summary.ok %> imported from <%= summary.total %> rows;
+                                    <%= summary.skip %> skipped, including <%= summary.duplicates %> duplicates.</div>
+                        <%}%>
+                            <section class="panel narrow">
+                                <form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf"
+                                        value="<%= csrf %>"><label>Select CSV file</label><input type="file" name="csv"
+                                        accept=".csv,text/csv" required>
+                                    <p class="tiny">Recognized: CRN, ERN, Name/Student Name/Full Name, Registration
+                                        Number, Batch, Curriculum, Faculty, Department/Dept/Stream/Programme, Academic
+                                        Level and Gender (optional explicit fields). Comma-, semicolon-, tab- and
+                                        pipe-separated files supported.</p><button class="btn primary">Upload and
+                                        import</button>
+                                </form>
+                            </section>
+                            <section class="panel">
+                                <h2>Import history</h2>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>File</th>
+                                                <th>Rows</th>
+                                                <th>Imported</th>
+                                                <th>Skipped</th>
+                                                <th>Duplicates</th>
+                                                <th>By</th>
+                                                <th>Date</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% history.forEach(x=>{%><tr>
+                                                    <td>
+                                                        <%= x.filename %>
+                                                    </td>
+                                                    <td>
+                                                        <%= x.total_rows %>
+                                                    </td>
+                                                    <td>
+                                                        <%= x.imported_rows %>
+                                                    </td>
+                                                    <td>
+                                                        <%= x.skipped_rows %>
+                                                    </td>
+                                                    <td>
+                                                        <%= x.duplicates||0 %>
+                                                    </td>
+                                                    <td>
+                                                        <%= x.imported_by %>
+                                                    </td>
+                                                    <td>
+                                                        <%= new Date(x.createdAt).toLocaleString() %>
+                                                    </td>
+                                                </tr>
+                                                <%}) %>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </section>
+        </main>
+</body>
+
+</html>

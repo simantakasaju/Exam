@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>Data Quality</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body><%- include('partials_nav') %>
+        <main class="main">
+            <div class="page-head">
+                <div>
+                    <div class="eyebrow">DATA GOVERNANCE</div>
+                    <h1>Data Quality</h1>
+                    <p class="muted">Completeness and duplicate identifier checks, including optional explicit academic
+                        level and gender fields.</p>
+                </div>
+            </div>
+            <section class="panel">
+                <h2>Field completeness</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Field</th>
+                                <th>Available</th>
+                                <th>Missing</th>
+                                <th>Completeness</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% quality.forEach(x=>{%><tr>
+                                    <td>
+                                        <%= x.field %>
+                                    </td>
+                                    <td>
+                                        <%= x.available %>
+                                    </td>
+                                    <td>
+                                        <%= x.missing %>
+                                    </td>
+                                    <td>
+                                        <div class="progress"><span style="width:<%= x.pct %>%"></span></div>
+                                        <%= x.pct %>%
+                                    </td>
+                                </tr>
+                                <%}) %>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="panel">
+                <h2>Potential duplicate identifier values</h2>
+                <% dup.forEach(x=>{%><p><b>
+                            <%= x.field.toUpperCase() %>:
+                        </b>
+                        <%= x.count %> values occur more than once. Review before merging.
+                    </p>
+                    <%}) %>
+                        <p class="tiny">This detects repeated identifier values; it does not automatically merge student
+                            records.</p>
+            </section>
+        </main>
+</body>
+
+</html>

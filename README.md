@@ -128,3 +128,19 @@ Keep a backup of the source file and verify the import summary before deleting o
 The authenticated portal includes a separate **SGPA & CGPA Calculator** page at `/gpa-calculator`. Users can choose undergraduate or graduate grading, add any number of semesters, add/remove subjects, enter each subject's credit hours and letter grade, and see semester SGPA plus overall credit-weighted CGPA update immediately. The calculator runs in the browser and does not write grades or personal academic results into the NCIT student database.
 
 The grade-point values follow Pokhara University's published grading system. SGPA is semester honour points divided by semester credits; CGPA is total honour points across entered semesters divided by total credits across those semesters. It is an unofficial estimate; the official PU transcript remains authoritative.
+
+
+## Deploy to Vercel
+
+This repository includes a Vercel serverless entry point (`api/index.js`) for the Express application.
+
+1. In Vercel, import this GitHub repository.
+2. Set the project Root Directory to the folder containing `package.json` (the repository root if the project files are at the root).
+3. Use the default Node.js build settings; no custom build command is required.
+4. Add `MONGODB_URI`, `DB_NAME=ncit_intelligence`, `SESSION_SECRET` (at least 32 characters), and `NODE_ENV=production` in Vercel Project Settings → Environment Variables. Apply them to Production, Preview and Development as needed.
+5. In MongoDB Atlas → Network Access, allow connections from Vercel. For initial connectivity testing, Atlas may require `0.0.0.0/0`; this permits access from all IPs, so use it only with a strong database password and review a more restrictive network strategy for production.
+6. Redeploy after changing environment variables or code.
+
+The Vercel adapter avoids starting a persistent `app.listen()` server during function initialization, connects to MongoDB on demand, reuses the connection while the function remains warm, and keeps CSV uploads in memory rather than writing to the read-only application directory. The bundled seed CSV is included in the serverless function for the authenticated `/seed` route.
+
+After deployment, open `/setup` only if no administrator account exists; otherwise use `/login`. Keep the `SESSION_SECRET` stable between deployments so existing sessions remain valid until they expire.

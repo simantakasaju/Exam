@@ -13,6 +13,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const app = express();
+app.set('trust proxy', 1); // Vercel terminates HTTPS at its proxy.
 const DB_NAME = process.env.DB_NAME || 'ncit_intelligence';
 if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is missing. Copy .env.example to .env and configure MongoDB Atlas.');
 if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) throw new Error('Set SESSION_SECRET to a random value of at least 32 characters.');
@@ -59,6 +60,20 @@ const Audit = mongoose.model('Audit', new mongoose.Schema({ username: String, ac
 const Profile = mongoose.model('StudentProfile', new mongoose.Schema({ student_id: { type: mongoose.Schema.Types.ObjectId, index: true }, data: mongoose.Schema.Types.Mixed }));
 const Result = mongoose.model('StudentResult', new mongoose.Schema({ student_id: { type: mongoose.Schema.Types.ObjectId, index: true }, data: mongoose.Schema.Types.Mixed }));
 
+// Connect lazily and reuse the connection across warm Vercel function invocations.
+let mongoConnectionPromise;
+async function ensureMongoConnection() {
+  if (mongoose.connection.readyState === 1) return;
+  if (!mongoConnectionPromise) {
+    mongoConnectionPromise = mongoose.connect(process.env.MONGODB_URI, { dbName: DB_NAME })
+      .catch(err => { mongoConnectionPromise = null; throw err; });
+  }
+  await mongoConnectionPromise;
+}
+app.use((req, res, next) => {
+  ensureMongoConnection().then(() => next()).catch(next);
+});
+
 app.use(session({
   secret: process.env.SESSION_SECRET, resave: false, saveUninitialized: false,
   store: MongoStore.create({ mongoUrl: process.env.MONGODB_URI, dbName: DB_NAME, collectionName: 'sessions' }),
@@ -70,8 +85,7 @@ app.use((req, res, next) => {
   res.locals.path = req.path; res.locals.message = req.session.message || null;
   delete req.session.message; next();
 });
-const upload = multer({ dest: path.join(__dirname, 'tmp'), limits: { fileSize: 15 * 1024 * 1024 } });
-fs.mkdirSync(path.join(__dirname, 'tmp'), { recursive: true });
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 15 * 1024 * 1024 } });
 
 function logged(req, res, next) { if (!req.session.user) return res.redirect('/login'); next(); }
 function csrf(req, res, next) { if (!req.body.csrf || req.body.csrf !== req.session.csrf) return res.status(419).send('Invalid request token. Reload and try again.'); next(); }
@@ -245,7 +259,7 @@ app.post('/import', logged, upload.single('csv'), csrf, async (req, res) => {
   let summary = null, error = null;
   try {
     if (!req.file) throw Error('Choose a CSV file.');
-    const raw = fs.readFileSync(req.file.path, 'utf8'), firstLine = raw.split(/\r?\n/, 1)[0] || '';
+    const raw = req.file.buffer.toString('utf8'), firstLine = raw.split(/\r?\n/, 1)[0] || '';
     const candidates = [',', ';', '\t', '|'];
     const delimiter = candidates.sort((a, b) => firstLine.split(b).length - firstLine.split(a).length)[0];
     const rows = parse(raw, { columns: true, skip_empty_lines: true, bom: true, relax_column_count: true, trim: true, delimiter });
@@ -265,7 +279,6 @@ app.post('/import', logged, upload.single('csv'), csrf, async (req, res) => {
     await ImportBatch.create({ filename: req.file.originalname, total_rows: rows.length, imported_rows: ok, skipped_rows: skip, duplicates: dups, imported_by: req.session.user });
     await log(req, 'CSV import', JSON.stringify(summary));
   } catch (e) { error = e.message; }
-  finally { if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path); }
   nav(res, 'import'); const history = await ImportBatch.find().sort({ createdAt: -1 }).limit(30).lean();
   res.render('import', { history, summary, error });
 });
@@ -294,8 +307,23 @@ app.get('/seed', logged, async (req, res) => {
   res.send(`Imported ${docs.length} initial records. Verify, then remove/disable the /seed route and delete private/initial_students.csv.`);
 });
 
-app.use((err, req, res, next) => { console.error(err); res.status(500).send('An unexpected server error occurred. Check the terminal log.'); });
-mongoose.connect(process.env.MONGODB_URI, { dbName: DB_NAME }).then(() => {
-  console.log('Connected to MongoDB Atlas');
-  app.listen(process.env.PORT || 3000, () => console.log(`NCIT portal running at http://localhost:${process.env.PORT || 3000}`));
-}).catch(e => { console.error('MongoDB connection failed:', e.message); process.exit(1); });
+app.use((err, req, res, next) => {
+  console.error('NCIT portal request failed:', err);
+  if (res.headersSent) return next(err);
+  res.status(500).send('An unexpected server error occurred. Check the Vercel Runtime Logs.');
+});
+
+// Vercel imports this Express app as a serverless function.
+module.exports = app;
+
+// Preserve the existing local Windows/Linux workflow.
+if (require.main === module) {
+  ensureMongoConnection().then(() => {
+    console.log('Connected to MongoDB Atlas');
+    const port = process.env.PORT || 3000;
+    app.listen(port, () => console.log(`NCIT portal running at http://localhost:${port}`));
+  }).catch(err => {
+    console.error('MongoDB connection failed:', err);
+    process.exit(1);
+  });
+}

@@ -1,9 +1,0 @@
-MONGODB_URI=mongodb+srv://simantakasaju_db_user:Ncit12345@cluster0.wryo4un.mongodb.net/ncit_intelligence?retryWrites=true&w=majority
-
-DB_NAME=ncit_intelligence
-
-SESSION_SECRET=NCIT_SECRET_CHANGE_TO_A_LONG_RANDOM_VALUE_123456789
-
-PORT=3000
-
-NODE_ENV=development

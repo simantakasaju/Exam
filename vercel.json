@@ -1,4 +1,6 @@
+
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
   "rewrites": [
     {
@@ -8,10 +10,7 @@
   ],
   "functions": {
     "api/index.js": {
-      "includeFiles": [
-        "views/**",
-        "private/initial_students.csv"
-      ]
+      "includeFiles": "{views/**,private/initial_students.csv}"
     }
   }
 }
